@@ -39,4 +39,5 @@ command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$
 echo "Installed. Start Kinema from your applications menu, or run: kinema"
 echo "To render from a terminal: kinema render scene.cs -o out.mp4"
 case ":$PATH:" in *":$bin:"*) ;; *) echo "Note: $bin is not on your PATH yet. Log out and in, or add it in your shell's settings." ;; esac
+PATH="$PATH:/sbin:/usr/sbin" ldconfig -p 2>/dev/null | grep -q libfontconfig.so.1 || echo "Note: the fontconfig library seems to be missing, and Kinema needs it (for example: sudo apt install libfontconfig1)."
 command -v ffmpeg >/dev/null 2>&1 || echo "Note: ffmpeg is not installed. Video and GIF export need it (for example: sudo apt install ffmpeg)."

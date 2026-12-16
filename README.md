@@ -10,14 +10,27 @@ Play(circle.Animate.Rotate(PI / 4).Shift(Right * 2));
 Wait();
 ```
 
-## Run it
+## Install
 
-- **Studio (IDE):** `app\Kinema.exe` — or `dotnet run --project src/Kinema.Studio`
-- **Linux:** unpack `dist/kinema-linux-x64.tar.gz` and run `./install.sh` (no root, .NET included). Then `kinema` opens the IDE and `kinema render scene.cs -o out.mp4` renders.
-- **Command line on Windows:** `app\cli\kinema.exe render scene.cs -o out.mp4` (run it with no arguments for options)
-- Video/GIF export needs **ffmpeg** on PATH (or `KINEMA_FFMPEG`); PNG export works without it.
+.NET and the fonts are included, so there is nothing to set up first.
 
-Rebuild everything with `publish.cmd` (Windows app and Linux package), or `publish.sh` on Linux (add `linux-arm64` for ARM).
+- **Windows 10 or 11 (64-bit):** download and run [Kinema-Setup.exe](https://github.com/LudvigEaxevalla/Kinema/releases/latest/download/Kinema-Setup.exe). It installs for your user only. The installer isn't signed, so Windows may show "Windows protected your PC"; choose **More info**, then **Run anyway**.
+- **Linux (x64):** download [kinema-linux-x64.tar.gz](https://github.com/LudvigEaxevalla/Kinema/releases/latest/download/kinema-linux-x64.tar.gz), then:
+
+  ```sh
+  tar xzf kinema-linux-x64.tar.gz
+  ./kinema/install.sh
+  ```
+
+  After that, `kinema` opens the IDE and `kinema render scene.cs -o out.mp4` renders from a terminal.
+
+Video and GIF export needs **ffmpeg** (`winget install ffmpeg`, or `sudo apt install ffmpeg`); PNG export works without it. If ffmpeg isn't on PATH, set `KINEMA_FFMPEG` to its full path.
+
+## Build it
+
+Needs the .NET 10 SDK. `dotnet run --project src/Kinema.Studio` starts the IDE, and `dotnet run --project src/Kinema.Cli -- render scene.cs -o out.mp4` renders (run it with no arguments for options).
+
+`publish.cmd` builds everything: `app\Kinema.exe`, the command line `app\cli\kinema.exe`, and the two downloads above in `dist\` (the installer needs [Inno Setup 6](https://jrsoftware.org/isinfo.php)). On Linux, `publish.sh` builds the Linux package (add `linux-arm64` for ARM). The version number is in `Directory.Build.props`.
 
 ## Layout
 
