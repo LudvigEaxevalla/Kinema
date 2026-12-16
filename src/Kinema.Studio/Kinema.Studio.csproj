@@ -41,9 +41,9 @@
     <AvaloniaResource Include="..\Kinema.Core\Fonts\CascadiaMono-*.ttf" Link="Fonts\%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <!-- Licences of the bundled libraries and fonts travel with every published copy. -->
+  <!-- The licences of Kinema and of the bundled libraries and fonts travel with every published copy. -->
   <ItemGroup>
-    <Content Include="..\..\packaging\licenses\*;..\Kinema.Core\Fonts\LICENSE-*.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\LICENSE;..\..\packaging\licenses\*;..\Kinema.Core\Fonts\LICENSE-*.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

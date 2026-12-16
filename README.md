@@ -53,3 +53,7 @@ Writing an updater? It must set state from scratch every frame (`MoveTo`, `NextT
 Bundled fonts (Selawik, STIX Two, Cascadia Mono; all under the SIL Open Font License) stand in for Segoe UI, Cambria and Consolas where those are missing. `KINEMA_BUNDLED_FONTS=1` forces them, and `KINEMA_HOME` moves the settings folder, which the tests use.
 
 The manual lives in `src/Kinema.Studio/Manual/*.md` (shown in the IDE, with runnable code blocks); the API reference is generated from the XML docs in `Kinema.Core`. Examples are in `src/Kinema.Studio/Examples/`.
+
+## Licence
+
+Kinema is free to use, change and share under the [MIT licence](LICENSE). The bundled libraries and fonts keep their own licences, listed in [packaging/licenses](packaging/licenses/THIRD-PARTY.txt).
