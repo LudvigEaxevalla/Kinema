@@ -1,0 +1,115 @@
+<Window x:Class="Kinema.Studio.MainWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ae="using:AvaloniaEdit"
+        xmlns:local="using:Kinema.Studio"
+        xmlns:nodes="using:Kinema.Studio.Nodes"
+        Title="Kinema Studio" Width="1500" Height="900" MinWidth="900" MinHeight="560"
+        Background="{StaticResource WindowBg}" Icon="/kinema.ico">
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,5">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <TextBlock Text="Kinema" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,12,0" Foreground="{StaticResource TextMain}"/>
+                    <Button Classes="tool" Click="New_Click" ToolTip.Tip="New scene (Ctrl+N)"><StackPanel><local:Glyph Path="{x:Static local:Icons.Plus}"/><TextBlock Text="New"/></StackPanel></Button>
+                    <Button Classes="tool" Click="Open_Click" ToolTip.Tip="Open a scene file (Ctrl+O)"><StackPanel><local:Glyph Path="{x:Static local:Icons.FolderOpenOutline}"/><TextBlock Text="Open"/></StackPanel></Button>
+                    <Button Classes="tool" Click="Save_Click" ToolTip.Tip="Save (Ctrl+S). Ctrl+Shift+S saves under another name"><StackPanel><local:Glyph Path="{x:Static local:Icons.ContentSaveOutline}"/><TextBlock Text="Save"/></StackPanel></Button>
+                    <Button x:Name="ScenesButton" Classes="tool" Click="Scenes_Click" ToolTip.Tip="Examples and scenes you had open before"><StackPanel><local:Glyph Path="{x:Static local:Icons.LightbulbOutline}"/><TextBlock Text="Examples"/><local:Glyph Path="{x:Static local:Icons.ChevronDown}" Width="10" Height="10"/></StackPanel></Button>
+                    <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,4"/>
+                    <Border Background="{StaticResource WindowBg}" CornerRadius="6" Padding="2" Margin="2,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <ToggleButton x:Name="CodeMode" Classes="mode" Click="CodeMode_Click" ToolTip.Tip="Write the scene as C#"><StackPanel Orientation="Horizontal" Spacing="6"><local:Glyph Path="{x:Static local:Icons.CodeTags}" Width="15" Height="15"/><TextBlock Text="Code"/></StackPanel></ToggleButton>
+                            <ToggleButton x:Name="VisualMode" Classes="mode" Click="VisualMode_Click" ToolTip.Tip="Build the scene from nodes; Kinema writes the C#"><StackPanel Orientation="Horizontal" Spacing="6"><local:Glyph Path="{x:Static local:Icons.SitemapOutline}" Width="15" Height="15"/><TextBlock Text="Visual"/></StackPanel></ToggleButton>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="FontButton" Classes="tool" Click="Font_Click" ToolTip.Tip="Choose fonts for your animation, or for the code editor"><StackPanel><local:Glyph Path="{x:Static local:Icons.FormatFont}"/><TextBlock Text="Font"/><local:Glyph Path="{x:Static local:Icons.ChevronDown}" Width="10" Height="10"/></StackPanel></Button>
+                    <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,4"/>
+                    <Button Classes="tool" Click="Run_Click" ToolTip.Tip="Rebuild and play from the start (F5)"><StackPanel><local:Glyph Path="{x:Static local:Icons.Play}" Foreground="{StaticResource OkBrush}"/><TextBlock Text="Run"/></StackPanel></Button>
+                    <ToggleButton x:Name="LiveToggle" Classes="tool" Click="Live_Click" ToolTip.Tip="Live preview: rebuild automatically as you work"><StackPanel><local:Glyph Path="{x:Static local:Icons.Pulse}"/><TextBlock Text="Live"/></StackPanel></ToggleButton>
+                    <Button Classes="tool" Click="Export_Click" ToolTip.Tip="Export video, GIF or images (Ctrl+E)"><StackPanel><local:Glyph Path="{x:Static local:Icons.ExportVariant}"/><TextBlock Text="Export"/></StackPanel></Button>
+                </StackPanel>
+                <ToggleButton x:Name="ManualToggle" DockPanel.Dock="Right" Classes="tool" Click="Manual_Click" ToolTip.Tip="Show or hide the manual (F1 opens help for the word under the caret)"><StackPanel><local:Glyph Path="{x:Static local:Icons.BookOpenVariant}"/><TextBlock Text="Manual"/></StackPanel></ToggleButton>
+                <TextBlock x:Name="FileTitle" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0" Foreground="{StaticResource TextDim}" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Main area -->
+        <Grid Grid.Row="1" x:Name="MainGrid" ColumnDefinitions="*,5,1.15*,5,400">
+
+            <Grid x:Name="WorkGrid" Grid.Column="0" Background="{StaticResource EditorBg}" RowDefinitions="0,0,*,5,130">
+                <nodes:GraphEditor x:Name="NodeView" Grid.Row="0" IsVisible="False"/>
+                <GridSplitter x:Name="NodesSplitter" Grid.Row="1" ResizeDirection="Rows" IsVisible="False"/>
+                <DockPanel Grid.Row="2">
+                    <Border x:Name="CodeBar" DockPanel.Dock="Top" IsVisible="False" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="10,3,6,3">
+                        <DockPanel>
+                            <Button x:Name="CodeBarButton" DockPanel.Dock="Right" Click="CodeBar_Click" FontSize="12" Padding="9,2" MinHeight="24"/>
+                            <TextBlock x:Name="CodeBarText" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextDim}" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Border>
+                    <ae:TextEditor x:Name="Editor" FontFamily="{StaticResource CodeFont}" FontSize="14" Background="{StaticResource EditorBg}" Foreground="#d4d4d4" ShowLineNumbers="True"
+                                   LineNumbersForeground="#565a66" Padding="6,6,0,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+                </DockPanel>
+                <GridSplitter Grid.Row="3" ResizeDirection="Rows"/>
+                <DockPanel Grid.Row="4" Background="{StaticResource PanelBg}" MinHeight="28">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal"><TextBlock Text="PROBLEMS" Classes="section"/><TextBlock x:Name="ProblemCount" Classes="section" Margin="0,6,0,4"/></StackPanel>
+                    <ListBox x:Name="ProblemsList" Background="Transparent" BorderThickness="0" Padding="2,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                </DockPanel>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" ResizeDirection="Columns"/>
+
+            <!-- Preview -->
+            <Grid Grid.Column="2" RowDefinitions="*,Auto,64">
+                <Grid x:Name="PreviewArea" Margin="12,12,12,6" Background="Transparent">
+                    <Border BorderBrush="{StaticResource Line}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"><Image x:Name="PreviewImage" Stretch="Fill"/></Border>
+                    <Border x:Name="StaleBadge" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Padding="8,3" CornerRadius="4" Background="#cc3a2a22" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1">
+                        <TextBlock Text="Code has errors — showing the last working version" Foreground="#ffb3ab" FontSize="12"/>
+                    </Border>
+                    <StackPanel x:Name="EmptyHint" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Margin="16">
+                        <TextBlock x:Name="EmptyText" TextAlignment="Center" Foreground="{StaticResource TextDim}" FontSize="14" TextWrapping="Wrap" MaxWidth="380"/>
+                        <TextBlock x:Name="EmptyTry" TextAlignment="Center" Foreground="#e6c68a" FontFamily="{StaticResource CodeFont}" FontSize="13" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Grid>
+                <DockPanel Grid.Row="1" Margin="10,2,10,4">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                        <Button Classes="tool" Click="Restart_Click" ToolTip.Tip="Go to start"><local:Glyph Path="{x:Static local:Icons.SkipPrevious}"/></Button>
+                        <Button Classes="tool" Click="PrevStep_Click" ToolTip.Tip="Previous animation (Ctrl+F7)"><local:Glyph Path="{x:Static local:Icons.StepBackward}"/></Button>
+                        <Button Classes="tool" Click="FrameBack_Click" ToolTip.Tip="Back one frame (F7)"><local:Glyph Path="{x:Static local:Icons.ChevronLeft}"/></Button>
+                        <Button Classes="tool" Click="Play_Click" ToolTip.Tip="Play / pause (F6)" MinWidth="44"><local:Glyph x:Name="PlayIcon" Width="20" Height="20" Foreground="{StaticResource Accent}" Path="{x:Static local:Icons.Play}"/></Button>
+                        <Button Classes="tool" Click="FrameForward_Click" ToolTip.Tip="Forward one frame (F8)"><local:Glyph Path="{x:Static local:Icons.ChevronRight}"/></Button>
+                        <Button Classes="tool" Click="NextStep_Click" ToolTip.Tip="Next animation (Ctrl+F8)"><local:Glyph Path="{x:Static local:Icons.StepForward}"/></Button>
+                        <TextBlock x:Name="TimeText" VerticalAlignment="Center" Margin="10,0" FontFamily="{StaticResource CodeFont}" Foreground="{StaticResource TextMain}" Text="0.00 / 0.00 s"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                        <Button Classes="tool" Click="Speed_Click" ToolTip.Tip="Playback speed (click to change)" MinWidth="52"><TextBlock x:Name="SpeedText" Text="1×" FontFamily="{StaticResource CodeFont}"/></Button>
+                        <ToggleButton x:Name="LoopToggle" Classes="tool" Click="Loop_Click" ToolTip.Tip="Loop playback"><local:Glyph Path="{x:Static local:Icons.Repeat}"/></ToggleButton>
+                        <ToggleButton x:Name="GuidesToggle" Classes="tool" Click="Guides_Click" ToolTip.Tip="Show centre guides"><local:Glyph Path="{x:Static local:Icons.Crosshairs}"/></ToggleButton>
+                        <Button Classes="tool" Click="Snapshot_Click" ToolTip.Tip="Save the current frame as PNG"><local:Glyph Path="{x:Static local:Icons.CameraOutline}"/></Button>
+                    </StackPanel>
+                    <Panel/>
+                </DockPanel>
+                <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0"><local:TimelineBar x:Name="Timeline"/></Border>
+            </Grid>
+
+            <GridSplitter x:Name="ManualSplitter" Grid.Column="3" ResizeDirection="Columns"/>
+            <Border x:Name="ManualHost" Grid.Column="4" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0"/>
+        </Grid>
+
+        <!-- Status bar -->
+        <Border Grid.Row="2" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="10,3" MinHeight="26">
+            <DockPanel>
+                <TextBlock x:Name="CaretText" DockPanel.Dock="Right" Foreground="{StaticResource TextDim}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <StackPanel x:Name="ExportPanel" DockPanel.Dock="Right" Orientation="Horizontal" IsVisible="False" VerticalAlignment="Center">
+                    <TextBlock x:Name="ExportText" Foreground="{StaticResource TextMain}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ProgressBar x:Name="ExportProgress" Width="160" Height="6" Maximum="1" VerticalAlignment="Center"/>
+                    <Button Content="Cancel" Click="CancelExport_Click" Padding="8,0" Margin="8,0,0,0" FontSize="12" MinHeight="22"/>
+                </StackPanel>
+                <StackPanel x:Name="StatusLinks" DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <PathIcon x:Name="StatusIcon" DockPanel.Dock="Left" Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock x:Name="StatusText" Foreground="{StaticResource TextDim}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

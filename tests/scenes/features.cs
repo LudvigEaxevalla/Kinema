@@ -1,0 +1,22 @@
+var plane = new NumberPlane();
+Add(plane);
+var a = new Text("Hello world").Highlight("world", Yellow).ToEdge(Up);
+var b = new MathTex(@"\int_0^1 x^2\,dx = \frac{1}{3}").ToEdge(Up);
+Play(Write(a));
+Play(ReplacementTransform(a, b));
+
+var dot = new Dot(Left * 3, 0.12, Red);
+var star = new Star(5, 1, 0.45, fill: Gold).Shift(Right * 3);
+var line = Always(() => new Line(dot.Center, star.Center, Teal));
+var brace = new Brace(star, Down);
+var label = brace.MathLabel(@"\sqrt{x^2+y^2}");
+Play(FadeIn(dot), GrowFromCenter(star), Create(line));
+Play(Create(brace), Write(label));
+Play(Succession(dot.Animate.Shift(Up * 2), dot.Animate.Shift(Right * 2)));
+var path = new Circle(1.5, Purple).Shift(Down * 1.5);
+Play(Create(path));
+Play(MoveAlongPath(dot, path).Duration(2));
+Play(Circumscribe(star), Flash(dot.Center));
+var arrows = new Group(Enumerable.Range(0, 6).Select(i => (Mobject)new Arrow(Origin, Vec2.Polar(2, i * TAU / 6), Hsv(i * 60)))).Shift(Down);
+Play(LaggedStart(0.3, arrows.Children.Select(GrowArrow).ToArray()));
+Play(Rotate(arrows, PI, about: arrows.Center), star.Animate.SetColor(Teal).Scale(0.5));

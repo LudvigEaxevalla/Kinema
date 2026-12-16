@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="KinemaC#" extensions=".cs" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6a9955" />
+  <Color name="String" foreground="#ce9178" />
+  <Color name="Char" foreground="#ce9178" />
+  <Color name="Number" foreground="#b5cea8" />
+  <Color name="Keyword" foreground="#569cd6" />
+  <Color name="Control" foreground="#c586c0" />
+  <Color name="Type" foreground="#4ec9b0" />
+  <Color name="Api" foreground="#e5c07b" />
+  <Color name="Anim" foreground="#f0a1d8" />
+  <Color name="Const" foreground="#9cdcfe" />
+  <Color name="Punct" foreground="#a9adb7" />
+
+  <RuleSet ignoreCase="false">
+    <Span color="Comment" begin="//" />
+    <Span color="Comment" multiline="true" begin="/\*" end="\*/" />
+    <Span color="String" multiline="true">
+      <Begin>@"</Begin><End>"</End>
+      <RuleSet><Span begin='""' end="" /></RuleSet>
+    </Span>
+    <Span color="String">
+      <Begin>\$?"</Begin><End>"</End>
+      <RuleSet><Span begin="\\" end="." /></RuleSet>
+    </Span>
+    <Span color="Char">
+      <Begin>'</Begin><End>'</End>
+      <RuleSet><Span begin="\\" end="." /></RuleSet>
+    </Span>
+
+    <Keywords color="Control">
+      <Word>if</Word><Word>else</Word><Word>for</Word><Word>foreach</Word><Word>while</Word><Word>do</Word><Word>return</Word>
+      <Word>break</Word><Word>continue</Word><Word>switch</Word><Word>case</Word><Word>default</Word><Word>in</Word><Word>yield</Word>
+      <Word>try</Word><Word>catch</Word><Word>finally</Word><Word>throw</Word><Word>goto</Word>
+    </Keywords>
+    <Keywords color="Keyword">
+      <Word>var</Word><Word>new</Word><Word>true</Word><Word>false</Word><Word>null</Word><Word>this</Word><Word>base</Word>
+      <Word>int</Word><Word>double</Word><Word>float</Word><Word>bool</Word><Word>string</Word><Word>char</Word><Word>long</Word><Word>object</Word><Word>void</Word>
+      <Word>class</Word><Word>record</Word><Word>struct</Word><Word>enum</Word><Word>static</Word><Word>public</Word><Word>private</Word><Word>const</Word>
+      <Word>readonly</Word><Word>using</Word><Word>is</Word><Word>as</Word><Word>out</Word><Word>ref</Word><Word>params</Word><Word>typeof</Word>
+      <Word>nameof</Word><Word>with</Word><Word>and</Word><Word>or</Word><Word>not</Word><Word>let</Word><Word>from</Word><Word>select</Word><Word>where</Word>
+    </Keywords>
+    <Keywords color="Api">
+      <Word>Play</Word><Word>Wait</Word><Word>Add</Word><Word>Remove</Word><Word>Background</Word><Word>ClearScreen</Word><Word>FadeOutAll</Word><Word>Always</Word><Word>FrameRate</Word><Word>Camera</Word>
+    </Keywords>
+    <Keywords color="Anim">
+      <Word>Create</Word><Word>Uncreate</Word><Word>Write</Word><Word>Unwrite</Word><Word>FadeIn</Word><Word>FadeOut</Word><Word>GrowFromCenter</Word>
+      <Word>GrowFromPoint</Word><Word>GrowFromEdge</Word><Word>GrowArrow</Word><Word>SpinInFromNothing</Word><Word>ShrinkToCenter</Word><Word>Transform</Word>
+      <Word>ReplacementTransform</Word><Word>TransformFromCopy</Word><Word>Rotate</Word><Word>MoveAlongPath</Word><Word>Indicate</Word><Word>Circumscribe</Word>
+      <Word>Flash</Word><Word>Wiggle</Word><Word>LaggedStart</Word><Word>Together</Word><Word>Succession</Word><Word>Pause</Word><Word>Animate</Word>
+    </Keywords>
+    <Keywords color="Const">
+      <Word>PI</Word><Word>TAU</Word><Word>Degrees</Word><Word>Origin</Word><Word>Up</Word><Word>Down</Word><Word>Left</Word><Word>Right</Word>
+      <Word>UL</Word><Word>UR</Word><Word>DL</Word><Word>DR</Word><Word>FrameWidth</Word><Word>FrameHeight</Word>
+    </Keywords>
+    <Keywords foreground="#ffffff"><Word>White</Word></Keywords>
+    <Keywords foreground="#9a9a9a"><Word>Gray</Word><Word>Black</Word></Keywords>
+    <Keywords foreground="#bbbbbb"><Word>LightGray</Word></Keywords>
+    <Keywords foreground="#7a7a7a"><Word>DarkGray</Word></Keywords>
+    <Keywords foreground="#58c4dd"><Word>Blue</Word></Keywords>
+    <Keywords foreground="#3d8fb8"><Word>DarkBlue</Word></Keywords>
+    <Keywords foreground="#5cd0b3"><Word>Teal</Word></Keywords>
+    <Keywords foreground="#83c167"><Word>Green</Word></Keywords>
+    <Keywords foreground="#f7d96f"><Word>Yellow</Word></Keywords>
+    <Keywords foreground="#f0ac5f"><Word>Gold</Word></Keywords>
+    <Keywords foreground="#ff862f"><Word>Orange</Word></Keywords>
+    <Keywords foreground="#fc6255"><Word>Red</Word></Keywords>
+    <Keywords foreground="#d9798b"><Word>Maroon</Word></Keywords>
+    <Keywords foreground="#f387c1"><Word>Pink</Word></Keywords>
+    <Keywords foreground="#b48fc6"><Word>Purple</Word></Keywords>
+    <Keywords foreground="#b08a63"><Word>Brown</Word></Keywords>
+
+    <Rule color="Number">\b0[xX][0-9a-fA-F]+|(\b\d+(\.[0-9]+)?|\.[0-9]+)([eE][+-]?[0-9]+)?[fFdDmM]?</Rule>
+  </RuleSet>
+</SyntaxDefinition>

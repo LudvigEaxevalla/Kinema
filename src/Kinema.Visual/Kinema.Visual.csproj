@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Visual scripting: the node catalogue, the graph model and the generator that turns a graph into C#. No UI here. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Kinema.Visual</RootNamespace>
+  </PropertyGroup>
+
+</Project>

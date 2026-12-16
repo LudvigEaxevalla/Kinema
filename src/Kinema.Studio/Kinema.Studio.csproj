@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The editor. Built on Avalonia, so the same code runs on Windows and Linux. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Kinema</AssemblyName>
+    <RootNamespace>Kinema.Studio</RootNamespace>
+    <ApplicationIcon>kinema.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- Small Linux systems may lack the ICU libraries; nothing here needs them. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('linux'))">
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kinema.Core\Kinema.Core.csproj" />
+    <ProjectReference Include="..\Kinema.Scripting\Kinema.Scripting.csproj" />
+    <ProjectReference Include="..\Kinema.Visual\Kinema.Visual.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Examples\**" />
+    <EmbeddedResource Include="Examples\*.cs" LogicalName="Examples.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Manual\*.md" LogicalName="Manual.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Highlighting\KinemaCSharp.xshd" LogicalName="KinemaCSharp.xshd" />
+    <AvaloniaResource Include="kinema.ico" />
+    <AvaloniaResource Include="..\Kinema.Core\Fonts\CascadiaMono-*.ttf" Link="Fonts\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kinema.Studio.Tests" />
+  </ItemGroup>
+
+</Project>

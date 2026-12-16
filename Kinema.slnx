@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kinema.Cli/Kinema.Cli.csproj" />
+    <Project Path="src/Kinema.Core/Kinema.Core.csproj" />
+    <Project Path="src/Kinema.Scripting/Kinema.Scripting.csproj" />
+    <Project Path="src/Kinema.Visual/Kinema.Visual.csproj" />
+    <Project Path="src/Kinema.Studio/Kinema.Studio.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kinema.Tests/Kinema.Tests.csproj" />
+    <Project Path="tests/Kinema.Studio.Tests/Kinema.Studio.Tests.csproj" />
+  </Folder>
+</Solution>

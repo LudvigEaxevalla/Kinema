@@ -1,0 +1,68 @@
+<Application x:Class="Kinema.Studio.App"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Name="Kinema Studio"
+             RequestedThemeVariant="Dark">
+    <Application.Resources>
+        <SolidColorBrush x:Key="WindowBg" Color="#15161b"/>
+        <SolidColorBrush x:Key="PanelBg" Color="#1b1c22"/>
+        <SolidColorBrush x:Key="EditorBg" Color="#18191e"/>
+        <SolidColorBrush x:Key="Line" Color="#2b2d35"/>
+        <SolidColorBrush x:Key="Accent" Color="#58c4dd"/>
+        <SolidColorBrush x:Key="TextDim" Color="#8b8f9a"/>
+        <SolidColorBrush x:Key="TextMain" Color="#dcdde2"/>
+        <SolidColorBrush x:Key="ErrorBrush" Color="#f2645a"/>
+        <SolidColorBrush x:Key="WarnBrush" Color="#e0b94f"/>
+        <SolidColorBrush x:Key="OkBrush" Color="#83c167"/>
+        <FontFamily x:Key="CodeFont">avares://Kinema/Fonts#Cascadia Mono</FontFamily>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme DensityStyle="Compact">
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#3a8fa6" RegionColor="#1b1c22"/>
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml"/>
+        <Style Selector="Window">
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style Selector="Button.tool, ToggleButton.tool">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.tool > StackPanel, ToggleButton.tool > StackPanel">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Spacing" Value="6"/>
+        </Style>
+        <Style Selector="Button.tool:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="PathIcon">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+        </Style>
+        <Style Selector="ToggleButton.mode">
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="10,6,10,4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="GridSplitter">
+            <Setter Property="Background" Value="{StaticResource PanelBg}"/>
+        </Style>
+    </Application.Styles>
+</Application>
