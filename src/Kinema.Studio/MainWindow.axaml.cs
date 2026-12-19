@@ -17,6 +17,7 @@ using AvaloniaEdit.Search;
 using Kinema.Scripting;
 using Kinema.Studio.Editor;
 using Kinema.Studio.Manual;
+using Kinema.Studio.Presenting;
 
 namespace Kinema.Studio;
 
@@ -114,7 +115,9 @@ public partial class MainWindow : Window
 
         AddHandler(KeyDownEvent, Window_KeyDown, RoutingStrategies.Tunnel);
         Opened += (_, _) => LoadInitial(openPath);
+        SizeChanged += (_, e) => Toolbar.Classes.Set("narrow", e.NewSize.Width < 1180);
         Closing += OnClosing;
+        Closed += (_, _) => { gone = true; presenting?.Close(); };
     }
 
     // ================= document =================
@@ -429,6 +432,41 @@ public partial class MainWindow : Window
     void Loop_Click(object? sender, RoutedEventArgs e) => preview.Loop = settings.Loop = LoopToggle.IsChecked == true;
     void Guides_Click(object? sender, RoutedEventArgs e) => preview.ShowGuides = GuidesToggle.IsChecked == true;
 
+    // ================= presenting =================
+
+    PresentationWindow? presenting;
+    bool preparing, gone;
+    internal PresentationWindow? Presenting => presenting;
+
+    async void Present_Click(object? sender, RoutedEventArgs e) => await Present(null);
+
+    /// <summary>Shows the scene full screen, step by step, from the beginning or from the step at a moment of the timeline.</summary>
+    internal async Task Present(double? from)
+    {
+        if (presenting != null) { presenting.Activate(); return; }
+        if (preparing) return;
+        preparing = true;
+        try
+        {
+            preview.Pause();
+            SetStatus(Icons.ProgressClock, Look.Dim, "Preparing the presentation…");
+            var code = Editor.Text;
+            // a scene of its own, so editing during a talk can't disturb it
+            var (c, run) = await Task.Run(() => ScriptCompiler.Build(code, TimeSpan.FromSeconds(30)));
+            if (gone) return;
+            if (!c.Success) { SetStatus(Icons.AlertCircle, Look.Error, "Fix the errors under Problems before presenting"); return; }
+            if (run?.Scene is not { } scene || run.TimedOut) { SetStatus(Icons.AlertCircle, Look.Error, run?.Error ?? "The script did not finish"); return; }
+            if (run.Error != null && await Dialogs.Ask(this, "The script stopped with an error", run.Error + "\n\nThe presentation would end there.", "Cancel", "Present anyway") != 1) { SetStatus(Icons.Alert, Look.Warn, run.Error); return; }
+            if (scene.Segments.Count == 0 && scene.Mobjects.Count == 0 && !scene.HasStops) { SetStatus(Icons.InformationOutline, Look.Dim, "There is nothing to present yet"); return; }
+            presenting = new PresentationWindow(scene, settings, this, from);
+            presenting.Closed += (_, _) => { presenting = null; if (!gone) { SetStatus(Icons.CheckCircle, Look.Ok, "Presentation ended"); Activate(); } };
+            SetStatus(Icons.Presentation, Look.Accent, scene.HasStops ? "Presenting" : "Presenting. The scene has no WaitForClick(), so it waits after every animation");
+            presenting.Show();
+        }
+        catch (Exception ex) { App.Log(ex); presenting = null; SetStatus(Icons.AlertCircle, Look.Error, "Could not present: " + ex.Message); }
+        finally { preparing = false; }
+    }
+
     // ================= export =================
 
     async void Snapshot_Click(object? sender, RoutedEventArgs e)
@@ -552,6 +590,8 @@ public partial class MainWindow : Window
             Key.S when ctrl => () => _ = Save(false),
             Key.S when shift => () => _ = Save(true),
             Key.E when ctrl => () => Export_Click(this, none),
+            Key.F11 when plain => () => _ = Present(null),
+            Key.F11 when e.KeyModifiers == KeyModifiers.Shift => () => _ = Present(preview.Time),
             Key.F5 when plain => () => Run_Click(this, none),
             Key.F6 when plain => preview.Toggle,
             Key.F7 when plain => () => preview.Step(-1.0 / 60),
@@ -571,17 +611,41 @@ public partial class MainWindow : Window
 
     void Editor_KeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers != KeyModifiers.Control || Editor.IsReadOnly) return;
+        if (Editor.IsReadOnly) return;
+        if (e.KeyModifiers == KeyModifiers.Alt && e.Key is (Key.Up or Key.Down)) { MoveLines(e.Key == Key.Up); e.Handled = true; return; }
+        if (e.KeyModifiers != KeyModifiers.Control) return;
         // the key beside the right Shift has different names on different layouts
         if (e.Key is Key.OemQuestion or Key.Divide or Key.Oem7 or Key.K) { ToggleComment(); e.Handled = true; }
         else if (e.Key == Key.D) { var line = Editor.Document.GetLineByOffset(Editor.CaretOffset); Editor.Document.Insert(line.EndOffset, "\n" + Editor.Document.GetText(line)); e.Handled = true; }
     }
 
-    void ToggleComment()
+    /// <summary>First and last line of the selection, or the caret's line.</summary>
+    (int first, int last) SelectedLines()
     {
         var doc = Editor.Document; var sel = Editor.TextArea.Selection;
-        int first = doc.GetLineByOffset(sel.IsEmpty ? Editor.CaretOffset : sel.SurroundingSegment.Offset).LineNumber;
-        int last = doc.GetLineByOffset(sel.IsEmpty ? Editor.CaretOffset : Math.Max(sel.SurroundingSegment.Offset, sel.SurroundingSegment.EndOffset - 1)).LineNumber;
+        if (sel.IsEmpty) { int n = doc.GetLineByOffset(Editor.CaretOffset).LineNumber; return (n, n); }
+        var s = sel.SurroundingSegment;
+        return (doc.GetLineByOffset(s.Offset).LineNumber, doc.GetLineByOffset(Math.Max(s.Offset, s.EndOffset - 1)).LineNumber);
+    }
+
+    /// <summary>Moves the selected lines past the line above or below, and keeps them selected.</summary>
+    void MoveLines(bool up)
+    {
+        var doc = Editor.Document; var (first, last) = SelectedLines();
+        if (up ? first == 1 : last == doc.LineCount) return;
+        var other = doc.GetLineByNumber(up ? first - 1 : last + 1);
+        int start = doc.GetLineByNumber(first).Offset, end = doc.GetLineByNumber(last).EndOffset;
+        string block = doc.GetText(start, end - start), line = doc.GetText(other);
+        int caret = Editor.CaretOffset, from = Editor.SelectionStart, length = Editor.SelectionLength, by = up ? -(line.Length + 1) : line.Length + 1;
+        if (up) doc.Replace(other.Offset, end - other.Offset, block + "\n" + line); else doc.Replace(start, other.EndOffset - start, line + "\n" + block);
+        if (length > 0) { from = Math.Clamp(from + by, 0, doc.TextLength); Editor.Select(from, Math.Min(length, doc.TextLength - from)); }
+        Editor.TextArea.Caret.Offset = Math.Clamp(caret + by, 0, doc.TextLength);
+        Editor.TextArea.Caret.BringCaretToView();
+    }
+
+    void ToggleComment()
+    {
+        var doc = Editor.Document; var (first, last) = SelectedLines();
         var lines = Enumerable.Range(first, last - first + 1).Select(doc.GetLineByNumber).ToList();
         bool allCommented = lines.Where(l => doc.GetText(l).Trim().Length > 0).All(l => doc.GetText(l).TrimStart().StartsWith("//"));
         using (doc.RunUpdate())

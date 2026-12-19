@@ -119,6 +119,13 @@ public sealed class Generator
                         Block(scope, $"for (int {i} = 0; {i} < {times}; {i}++)", body, n);
                         break;
                     }
+                    case "loopclick":
+                    {
+                        var body = new Scope(scope, false);
+                        Chain(n, "body", body);
+                        if (body.Lines.Count > 0) Block(scope, "LoopUntilClick(() =>", body, n, "});");
+                        break;
+                    }
                     case "foreach":
                     {
                         var group = c.Atom("obj"); var body = new Scope(scope, true);
@@ -145,13 +152,13 @@ public sealed class Generator
         }
     }
 
-    void Block(Scope scope, string head, Scope body, Node n)
+    void Block(Scope scope, string head, Scope body, Node n, string end = "}")
     {
         if (scope.AfterStep && scope.Lines.Count > 0) scope.Lines.Add(("", Array.Empty<string>()));
         scope.Lines.Add((head, new[] { n.Id }));
         scope.Lines.Add(("{", new[] { n.Id }));
         foreach (var (t, ids) in body.Lines) scope.Lines.Add((t.Length == 0 ? "" : "    " + t.Replace("\n", "\n    "), ids));
-        scope.Lines.Add(("}", Array.Empty<string>()));
+        scope.Lines.Add((end, Array.Empty<string>()));
         scope.AfterStep = true;
     }
 
@@ -198,7 +205,7 @@ public sealed class Generator
             if (inner.Count == 0) return null;
             return c.Untouched("lag") ? $"Together({string.Join(", ", inner)})" : $"LaggedStart({c.Arg("lag")}, {string.Join(", ", inner)})";
         }
-        if (d.Kind == NodeKind.Action && s.Type is not ("fadeall" or "clear" or "code"))
+        if (d.Kind == NodeKind.Action && s.Type is not ("fadeall" or "clear" or "code" or "click"))
         {
             issues.Add(new GraphIssue(s.Id, "This happens before the branches start, because it is instant.", false));
             Step(s, scope);

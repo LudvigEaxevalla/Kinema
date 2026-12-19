@@ -10,6 +10,9 @@ public sealed class TimelineSegment
     public string Label { get; internal set; } = "";
     /// <summary>Line in the script that produced this segment (1-based), or 0 if unknown.</summary>
     public int Line { get; internal set; }
+    /// <summary>Part of the same Play call as the segment before it.</summary>
+    internal bool Continues;
+    internal bool IsWait => Animations.Length == 0;
     internal Animation[] Animations = Array.Empty<Animation>();
     internal Snapshot Snapshot = null!;
 }
@@ -37,6 +40,8 @@ public sealed class Scene
     readonly HashSet<Mobject> registered = new(ReferenceEqualityComparer.Instance);
     internal readonly List<Mobject> mobjects = new();
     readonly List<TimelineSegment> segments = new();
+    readonly List<SceneStop> stops = new();
+    readonly List<(int Stop, int Segment, string Text)> notes = new();
     Snapshot? finalSnapshot;
 
     public Scene()
@@ -175,7 +180,9 @@ public sealed class Scene
         // A lone Succession becomes several consecutive segments so each step starts from the right state.
         if (animations.Length == 1 && animations[0] is Succession seq)
         {
+            int first = segments.Count;
             foreach (var a in seq.Items) Play(new[] { a }, line);
+            for (int i = first + 1; i < segments.Count; i++) segments[i].Continues = true;
             return;
         }
         double duration = animations.Max(a => a.Delay + a.RunTime);
@@ -202,6 +209,29 @@ public sealed class Scene
         RunUpdaters(Time);
     }
 
+    /// <summary>Marks a place where a presentation waits for a key or click. Takes no time in the preview or in a video.</summary>
+    public void WaitForClick(int line = 0) => AddStop(null, line);
+
+    /// <summary>Runs <paramref name="body"/>, and repeats what it played in a presentation until the presenter moves on.</summary>
+    public void LoopUntilClick(Action body, int line = 0)
+    {
+        double from = Time;
+        body();
+        AddStop(Time > from ? from : null, line);
+    }
+
+    void AddStop(double? loopFrom, int line)
+    {
+        CheckLimits(0);
+        if (stops.Count >= MaxSegments) throw new InvalidOperationException($"More than {MaxSegments} stops — is there an endless loop?");
+        // a stop inside the part that repeats cuts it short
+        if (loopFrom is { } f && stops.Count > 0 && stops[^1].Time > f) loopFrom = stops[^1].Time < Time ? stops[^1].Time : null;
+        stops.Add(new SceneStop(Time, segments.Count, TakeSnapshot(), loopFrom, line));
+    }
+
+    /// <summary>Adds speaker notes to the step being built.</summary>
+    public void AddNotes(string text) { if (finalSnapshot == null && !string.IsNullOrWhiteSpace(text)) notes.Add((stops.Count, segments.Count, text.Trim())); }
+
     void RunUpdaters(double time)
     {
         foreach (var m in mobjects.ToArray()) m.RunUpdaters(time);
@@ -221,10 +251,15 @@ public sealed class Scene
     /// <summary>Puts every object into its state at <paramref name="time"/> seconds.</summary>
     public void Seek(double time)
     {
-        // updaters may format numbers; keep output identical on every machine
+        Invariant(() => SeekCore(time));
+    }
+
+    /// <summary>Updaters may format numbers; this keeps the output identical on every machine.</summary>
+    static void Invariant(Action act)
+    {
         var culture = System.Globalization.CultureInfo.CurrentCulture;
         System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
-        try { SeekCore(time); }
+        try { act(); }
         finally { System.Globalization.CultureInfo.CurrentCulture = culture; }
     }
 
@@ -250,6 +285,73 @@ public sealed class Scene
         }
         RunUpdaters(time);
     }
+
+    // ---------------- presenting ----------------
+
+    /// <summary>Whether the script says where a presentation waits. If not, it waits after every Play.</summary>
+    public bool HasStops => stops.Count > 0;
+    /// <summary>Times at which the script asks to wait for a key.</summary>
+    public IEnumerable<(double Time, bool Loops, int Line)> Stops => stops.Select(s => (s.Time, s.LoopFrom != null, s.Line));
+
+    internal List<PresentationStep> PresentationSteps()
+    {
+        if (finalSnapshot == null) Finish();
+        var steps = new List<PresentationStep>();
+        int from = 0; // first segment of the step being made
+        void Step(int to, double? loop, Snapshot? picture, int line, Func<(int Stop, int Segment, string Text), bool> mine)
+        {
+            double start = from < segments.Count ? segments[from].Start : Duration, end = to > 0 ? segments[to - 1].End : 0, settled = start;
+            for (int i = from; i < to; i++) if (!segments[i].IsWait) settled = segments[i].End;
+            steps.Add(new PresentationStep { Start = Math.Min(start, end), End = end, Settled = settled, LoopFrom = loop, Line = line, Snapshot = picture, Segment = to, Notes = string.Join("\n", notes.Where(mine).Select(n => n.Text)) });
+            from = to;
+        }
+        if (HasStops)
+        {
+            for (int k = 0; k < stops.Count; k++) { int at = k; Step(stops[k].Segment, stops[k].LoopFrom, stops[k].Snapshot, stops[k].Line, n => n.Stop == at); }
+            // whatever comes after the last stop is a step too, unless nothing does
+            if (from < segments.Count || !SamePicture(stops[^1].Snapshot, finalSnapshot!)) Step(segments.Count, null, finalSnapshot, 0, n => n.Stop == stops.Count);
+            return steps;
+        }
+        // one step for each Play, with the waits that follow it
+        for (int i = 0; i < segments.Count; i++)
+        {
+            bool played = !segments[i].IsWait || Enumerable.Range(from, i - from).Any(k => !segments[k].IsWait);
+            bool last = i == segments.Count - 1;
+            if (!last && (!played || segments[i + 1].IsWait || segments[i + 1].Continues)) continue;
+            int first = from, to = i + 1;
+            Step(to, null, last ? finalSnapshot : null, segments[i].Line, n => n.Segment >= first && (last || n.Segment < to));
+        }
+        if (steps.Count == 0) Step(0, null, finalSnapshot, 0, _ => true);
+        return steps;
+    }
+
+    static bool SamePicture(Snapshot a, Snapshot b)
+    {
+        if (!a.SceneList.SequenceEqual(b.SceneList)) return false;
+        var was = new Dictionary<Mobject, MobjectState>(ReferenceEqualityComparer.Instance);
+        var now = new Dictionary<Mobject, MobjectState>(ReferenceEqualityComparer.Instance);
+        foreach (var (m, s) in a.States) was[m] = s;
+        foreach (var (m, s) in b.States) now[m] = s;
+        // things that update themselves are redrawn all the time, which isn't a change
+        var alive = new HashSet<Mobject>(ReferenceEqualityComparer.Instance);
+        void Mark(Mobject m) { if (alive.Add(m) && now.TryGetValue(m, out var s)) foreach (var c in s.Children) Mark(c); }
+        foreach (var (m, s) in b.States) if (s.Updaters.Length > 0) Mark(m);
+        // objects made later only count if something on screen shows them, which changes the list or a parent's children
+        return b.States.All(x => alive.Contains(x.M) || !was.TryGetValue(x.M, out var s) || s.SameAs(x.S));
+    }
+
+    /// <summary>Puts every object into its state where a presentation step waits. That can differ from <see cref="Seek"/> at the same time, which shows the start of what comes next.</summary>
+    internal void SeekStop(PresentationStep step) => Invariant(() =>
+    {
+        if (step.Snapshot is { } picture) RestoreSnapshot(picture);
+        else
+        {
+            var seg = segments[step.Segment - 1];
+            RestoreSnapshot(seg.Snapshot);
+            foreach (var a in seg.Animations) a.Interpolate(1);
+        }
+        RunUpdaters(step.End);
+    });
 
     /// <summary>The segment playing at a given time (or null).</summary>
     public TimelineSegment? SegmentAt(double time)

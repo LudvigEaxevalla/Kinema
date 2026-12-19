@@ -267,6 +267,10 @@ public static class Catalog
 
         // ================= Flow =================
         Act("wait", "Wait", "Flow", "Holds the picture for a while.", c => $"Wait({c.Args(("seconds", "time"))});", new[] { Num("time", "Seconds", "1") }, keys: "pause delay");
+        Act("click", "Wait for click", "Flow", "In a presentation, stops here until you press a key or click.", _ => "WaitForClick();", Array.Empty<PinDef>(), keys: "presentation present slide next key press mouse stop pause");
+        Ctl("loopclick", "Repeat until click", "In a presentation, plays the steps on “Repeats” over and over until you press a key or click.", Array.Empty<PinDef>(),
+            new[] { new PinDef("body", "Repeats", Flow), After }, "presentation present slide loop key press");
+        Act("notes", "Speaker notes", "Flow", "Notes that only you see while presenting. They belong to the step you are on.", c => $"Notes({c.Arg("text")});", new[] { Words("text", "Notes", "What to say", FieldKind.Lines) }, keys: "presentation present presenter comment remember");
         Ctl("together", "At the same time", "Runs every branch at the same time, then carries on. A branch can have several steps. Stagger starts each branch a little later than the one before.",
             new[] { Num("lag", "Stagger (0–1)", "0") }, new[] { new PinDef("branch", "Branch", Flow, Repeats: true), After }, "parallel simultaneous lagged stagger");
         Ctl("repeat", "Repeat", "Does the steps on “Each time” again and again. Index counts 0, 1, 2…", new[] { Num("times", "Times", "3") },

@@ -140,6 +140,15 @@ static class VisualTests
         var (_, run) = ScriptCompiler.Build(made.Code, TimeSpan.FromSeconds(10)); run!.Scene!.Seek(9);
         check("branches play together and their steps in order", fault == null && run.Scene.Segments.Count == 1 && run.Scene.Duration == 2 && run.Scene.DrawList().Any(m => (m.Center - new Kinema.Vec2(4, 0)).Length < 0.01), fault ?? made.Code);
 
+        // ---------- presenting ----------
+        var talk = new Graph(); s = talk.Add("start"); var say = talk.Add("notes", values: ("text", "Hello\nthere")); var stop = talk.Add("click"); var again = talk.Add("loopclick");
+        var shape = talk.Add("square"); var draw = talk.Add("create"); var turn = talk.Add("rotate"); var bye = talk.Add("fadeout");
+        foreach (var x in new[] { draw, turn, bye }) talk.Connect(shape.Id, "out", x.Id, "obj");
+        talk.Connect(s.Id, "then", say.Id, "in"); talk.Connect(say.Id, "then", draw.Id, "in"); talk.Connect(draw.Id, "then", stop.Id, "in"); talk.Connect(stop.Id, "then", again.Id, "in"); talk.Connect(again.Id, "body", turn.Id, "in"); talk.Connect(again.Id, "then", bye.Id, "in");
+        fault = Fault(talk, out made);
+        var steps = fault != null ? null : new Kinema.Presentation(ScriptCompiler.Build(made.Code, TimeSpan.FromSeconds(10)).run!.Scene!).Steps;
+        check("click, repeat and notes nodes make a presentation", steps is [{ Notes: "Hello\nthere" }, { LoopFrom: 1 }, _], fault ?? made.Code);
+
         // ---------- unfinished graphs keep working ----------
         var half = Graph.Starter(); var lone = half.Add("rotate"); half.Connect(half.Nodes.First(n => n.Type == "wait").Id, "then", lone.Id, "in");
         var hc = Generator.Generate(half);

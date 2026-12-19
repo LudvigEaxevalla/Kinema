@@ -1,23 +1,17 @@
 using System.Diagnostics;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Threading;
 using Kinema.Scripting;
 using SkiaSharp;
 
 namespace Kinema.Studio;
 
-using Vector = Avalonia.Vector;
-
 /// <summary>Shows a scene in an Image, rendering with SkiaSharp straight into its bitmap, and handles playback.</summary>
 public sealed class PreviewHost
 {
-    readonly Image image;
     readonly Control container;
     readonly Renderer renderer = new() { ShowGuides = false };
-    WriteableBitmap? bitmap;
+    readonly SceneImage frame;
     Scene? scene;
     readonly Stopwatch clock = new();
     double playStartTime;
@@ -25,8 +19,8 @@ public sealed class PreviewHost
 
     public PreviewHost(Image image, Control container)
     {
-        this.image = image; this.container = container;
-        container.SizeChanged += (_, _) => { bitmap = null; Invalidate(); };
+        frame = new SceneImage(image); this.container = container;
+        container.SizeChanged += (_, _) => Invalidate();
         container.AttachedToVisualTree += (_, _) => { scheduled = false; Invalidate(); };
     }
 
@@ -98,34 +92,17 @@ public sealed class PreviewHost
     void Render()
     {
         dirty = false;
-        var scale = TopLevel.GetTopLevel(container)?.RenderScaling ?? 1;
-        double availW = Math.Max(16, container.Bounds.Width), availH = Math.Max(9, container.Bounds.Height);
-        double w = availW, h = w * 9 / 16;
-        if (h > availH) { h = availH; w = h * 16 / 9; }
-        int pw = (int)Math.Clamp(w * scale, 16, 2560), ph = (int)Math.Clamp(h * scale, 9, 1440);
-        if (bitmap == null || bitmap.PixelSize.Width != pw || bitmap.PixelSize.Height != ph)
+        frame.Draw(container.Bounds.Size, TopLevel.GetTopLevel(container)?.RenderScaling ?? 1, (canvas, w, h) =>
         {
-            bitmap = new WriteableBitmap(new PixelSize(pw, ph), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
-            image.Source = bitmap;
-            image.Width = w; image.Height = h;
-        }
-        using (var fb = bitmap.Lock())
-        {
-            using var surface = SKSurface.Create(new SKImageInfo(pw, ph, SKColorType.Bgra8888, SKAlphaType.Premul), fb.Address, fb.RowBytes);
-            if (scene == null) surface.Canvas.Clear(new SKColor(11, 13, 18));
-            else
+            if (scene == null) { canvas.Clear(new SKColor(11, 13, 18)); return; }
+            try { renderer.Render(scene, Time, canvas, w, h); }
+            catch (Exception ex)
             {
-                try { renderer.Render(scene, Time, surface.Canvas, pw, ph); }
-                catch (Exception ex)
-                {
-                    var (msg, _) = ScriptCompiler.Describe(ex);
-                    var text = "While drawing at " + Time.ToString("0.00") + " s: " + msg;
-                    Dispatcher.UIThread.Post(() => { Pause(); RenderError?.Invoke(text); });
-                }
+                var (msg, _) = ScriptCompiler.Describe(ex);
+                var text = "While drawing at " + Time.ToString("0.00") + " s: " + msg;
+                Dispatcher.UIThread.Post(() => { Pause(); RenderError?.Invoke(text); });
             }
-            surface.Canvas.Flush();
-        }
-        image.InvalidateVisual();
+        });
     }
 
     /// <summary>The line in the script that is animating right now (0 if none).</summary>

@@ -26,6 +26,10 @@ public sealed class Settings
     public string EditorFont { get; set; } = "";
     /// <summary>Fonts picked lately for text in animations.</summary>
     public List<string> RecentFonts { get; set; } = new();
+    /// <summary>Whether presenting opens the presenter view. Until that is chosen: when there is a second screen.</summary>
+    public bool? PresenterView { get; set; }
+    /// <summary>Text size of the speaker notes.</summary>
+    public double NotesSize { get; set; } = 20;
     /// <summary>How much of the editor side the node graph takes in visual mode (the generated code gets the rest).</summary>
     public double GraphShare { get; set; } = 0.68;
     public List<string> RecentFiles { get; set; } = new();

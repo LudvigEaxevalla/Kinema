@@ -9,7 +9,7 @@
     <Grid RowDefinitions="Auto,*,Auto">
 
         <!-- Toolbar -->
-        <Border Grid.Row="0" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,5">
+        <Border x:Name="Toolbar" Grid.Row="0" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,5">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <TextBlock Text="Kinema" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,12,0" Foreground="{StaticResource TextMain}"/>
@@ -28,6 +28,7 @@
                     <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,4"/>
                     <Button Classes="tool" Click="Run_Click" ToolTip.Tip="Rebuild and play from the start (F5)"><StackPanel><local:Glyph Path="{x:Static local:Icons.Play}" Foreground="{StaticResource OkBrush}"/><TextBlock Text="Run"/></StackPanel></Button>
                     <ToggleButton x:Name="LiveToggle" Classes="tool" Click="Live_Click" ToolTip.Tip="Live preview: rebuild automatically as you work"><StackPanel><local:Glyph Path="{x:Static local:Icons.Pulse}"/><TextBlock Text="Live"/></StackPanel></ToggleButton>
+                    <Button Classes="tool" Click="Present_Click" ToolTip.Tip="Present full screen: each key press or click plays the next step (F11). Shift+F11 starts at the playhead"><StackPanel><local:Glyph Path="{x:Static local:Icons.Presentation}"/><TextBlock Text="Present"/></StackPanel></Button>
                     <Button Classes="tool" Click="Export_Click" ToolTip.Tip="Export video, GIF or images (Ctrl+E)"><StackPanel><local:Glyph Path="{x:Static local:Icons.ExportVariant}"/><TextBlock Text="Export"/></StackPanel></Button>
                 </StackPanel>
                 <ToggleButton x:Name="ManualToggle" DockPanel.Dock="Right" Classes="tool" Click="Manual_Click" ToolTip.Tip="Show or hide the manual (F1 opens help for the word under the caret)"><StackPanel><local:Glyph Path="{x:Static local:Icons.BookOpenVariant}"/><TextBlock Text="Manual"/></StackPanel></ToggleButton>

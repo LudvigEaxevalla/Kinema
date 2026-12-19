@@ -11,7 +11,7 @@ public static class ApiReference
 {
     public static readonly string[] Categories = { "Script functions", "Objects", "Object methods", "Animations", "Values & colours", "Advanced" };
 
-    static readonly HashSet<string> Advanced = new() { "Scene", "Renderer", "Exporter", "ExportOptions", "ExportFormat", "TimelineSegment", "SubPath", "VPath", "PathBuilder", "MobjectAnimation", "Updater", "Shape", "TransformMode", "TextAlign", "Fonts" };
+    static readonly HashSet<string> Advanced = new() { "Scene", "Renderer", "Exporter", "ExportOptions", "ExportFormat", "TimelineSegment", "Presentation", "PresentationStep", "SubPath", "VPath", "PathBuilder", "MobjectAnimation", "Updater", "Shape", "TransformMode", "TextAlign", "Fonts" };
     static readonly HashSet<string> Values = new() { "Vec2", "Color", "Ease", "Palette" };
 
     static readonly SymbolDisplayFormat Fmt = new(

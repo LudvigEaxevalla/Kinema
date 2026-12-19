@@ -99,6 +99,7 @@ Check("a missing font gives a warning with its line", fonts!.Error == null && fo
 
 EditingTests.Run(Check);
 VisualTests.Run(Check);
+PresentationTests.Run(Check);
 ManualTests.Run(Check);
 
 Console.WriteLine($"\n{passed} passed, {failed} failed");

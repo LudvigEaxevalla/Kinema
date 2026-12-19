@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using AvaloniaEdit;
 using Kinema.Studio;
 using Kinema.Studio.Nodes;
+using Kinema.Studio.Presenting;
 using Kinema.Visual;
 
 static class Tests
@@ -123,6 +124,27 @@ static class Tests
                 w.FindControl<GraphEditor>("NodeView")!.Canvas.FitAll(); t.Pump(50); t.Shot("21-" + Path.GetFileNameWithoutExtension(ex.Resource));
             }
         });
+        t.Group("Narrow window", () =>
+        {
+            w.Width = 900; t.Pump(100); t.Shot("27-narrow");
+            var manual = w.FindControl<Avalonia.Controls.Primitives.ToggleButton>("ManualToggle")!; var export = t.Find<Button>(b => (ToolTip.GetTip(b) as string)?.StartsWith("Export") == true)!;
+            t.Check("the toolbar fits", t.At(export, new Point(export.Bounds.Width, 0)).X <= t.At(manual, default).X, $"{t.At(export, new Point(export.Bounds.Width, 0)).X} {t.At(manual, default).X}");
+            w.Width = 1500; t.Pump(100);
+        });
+        t.Group("Moving lines", () =>
+        {
+            void Alt(Key k) => t.Press(k, RawInputModifiers.Alt);
+            Fresh("one\ntwo\nthree\nfour"); editor.CaretOffset = 5; Alt(Key.Up);
+            t.Check("Alt+Up moves the caret's line", editor.Text == "two\none\nthree\nfour" && editor.CaretOffset == 1, $"{editor.Text} at {editor.CaretOffset}");
+            Alt(Key.Up); t.Check("and stops at the top", editor.Text == "two\none\nthree\nfour", editor.Text);
+            editor.Select(5, 6); Alt(Key.Down); // “ne” and “thr”
+            t.Check("Alt+Down moves every selected line", editor.Text == "two\nfour\none\nthree", editor.Text);
+            t.Check("which stay selected", editor.SelectedText == "ne\nthr", editor.SelectedText);
+            Alt(Key.Down); t.Check("and stop at the bottom", editor.Text == "two\nfour\none\nthree", editor.Text);
+            Alt(Key.Up); Alt(Key.Up); t.Check("they can go back up", editor.Text == "one\nthree\ntwo\nfour" && editor.SelectedText == "ne\nthr", $"{editor.Text} [{editor.SelectedText}]");
+            editor.Undo(); t.Pump(); t.Check("each move is one undo step", editor.Text == "two\none\nthree\nfour", editor.Text);
+        });
+        t.Group("Presenting", () => Presenting(t, w, editor, Status));
         t.Group("Files", () => Files(t, w, editor, home));
 
         t.Check("nothing was logged as an error", !File.Exists(App.LogPath), File.Exists(App.LogPath) ? File.ReadAllText(App.LogPath) : null);
@@ -214,6 +236,54 @@ static class Tests
         t.Check("which is pointed out", w.FindControl<Border>("CodeBar")!.IsVisible); t.Shot("18-edited");
         w.LoadText(w.FullText, null); t.Pump();
         t.Check("edited code reopens as code", !w.IsVisual && editor.Text.Contains("// mine"));
+    }
+
+    static void Presenting(Ui t, MainWindow w, TextEditor editor, Func<string> Status)
+    {
+        PresentationWindow? Open(string code, double? from = null)
+        {
+            w.LoadText(code, null); t.Until(() => !Status().StartsWith("Building"));
+            var job = w.Present(from); t.Until(() => job.IsCompleted); t.Pump(100);
+            return w.Presenting;
+        }
+        void Key(Avalonia.Input.Key k) => t.Press(k, w: w.Presenting);
+
+        w.LoadText(Examples.Get("10_presentation.cs"), null); t.Until(() => Status().StartsWith("Built")); w.PreviewPlayer.Pause(); t.Pump(50); t.Shot("22-timeline-stops");
+        t.Press(Avalonia.Input.Key.F11); t.Until(() => w.Presenting != null); t.Pump(50);
+        var p = w.Presenting!; var show = p.Playback;
+        t.Check("F11 starts a presentation", p.IsVisible && show.Steps.Count == 6 && p.WindowState == WindowState.FullScreen, $"{show.Steps.Count} {p.WindowState}");
+        t.Check("the first step plays and waits", t.Until(() => !show.IsPlaying, 5000) && show.Index == 0);
+        t.Shot("23-presenting", p);
+        Key(Avalonia.Input.Key.Space); t.Check("Space plays the next step", show.Index == 1 && show.IsPlaying);
+        Key(Avalonia.Input.Key.PageDown); t.Check("a clicker's key completes it", show.Index == 1 && !show.IsPlaying);
+        p.MouseDown(new Point(300, 300), MouseButton.Left); p.MouseUp(new Point(300, 300), MouseButton.Left); t.Pump();
+        t.Check("a click moves on", show.Index == 2);
+        t.Pump(500); t.Check("the repeating part keeps going", show.IsPlaying);
+        p.MouseDown(new Point(300, 300), MouseButton.Right); p.MouseUp(new Point(300, 300), MouseButton.Right); t.Pump();
+        t.Check("a right-click goes back", show.Index == 1 && !show.IsPlaying);
+        p.KeyPress(Avalonia.Input.Key.Right, RawInputModifiers.None, PhysicalKey.None, null); for (int i = 0; i < 5; i++) p.KeyPress(Avalonia.Input.Key.Right, RawInputModifiers.None, PhysicalKey.None, null); p.KeyRelease(Avalonia.Input.Key.Right, RawInputModifiers.None, PhysicalKey.None, null); t.Pump();
+        t.Check("holding a key down counts once", show.Index == 2, show.Index.ToString());
+        Key(Avalonia.Input.Key.B); t.Check("B hides the picture", p.IsCovered); Key(Avalonia.Input.Key.Space); t.Check("and the next key shows it again", !p.IsCovered && show.Index == 2);
+        Key(Avalonia.Input.Key.D5); t.Check("typing a number shows it", p.Counter == "Go to 5" && p.BarShown, p.Counter); Key(Avalonia.Input.Key.Enter); t.Check("Enter goes to that step", show.Index == 4, show.Index.ToString());
+        p.MouseMove(new Point(100, 100)); p.MouseMove(new Point(140, 120)); t.Pump(50); t.Check("moving the mouse shows the bar", p.BarShown); t.Shot("24-presenting-bar", p);
+
+        Key(Avalonia.Input.Key.Home); Key(Avalonia.Input.Key.P); t.Pump(200);
+        var view = p.SpeakerView;
+        t.Check("P opens the presenter view with the notes", view != null && view.NotesText.StartsWith("Say hello") && view.HasNextPicture, view?.NotesText);
+        Key(Avalonia.Input.Key.Space); Key(Avalonia.Input.Key.Space); Key(Avalonia.Input.Key.Space); t.Pump(300); t.Shot("25-presenter", view);
+        t.Press(Avalonia.Input.Key.Right, w: view); t.Check("keys work there too", show.Index == 2, show.Index.ToString());
+        t.Check("and it says what is going on", view!.StateText.Length > 0 && view.NotesText.StartsWith("This keeps turning"), view.StateText);
+        Key(Avalonia.Input.Key.End); Key(Avalonia.Input.Key.Space); t.Pump(50); t.Check("the end is announced", show.Ended); t.Shot("26-end", p);
+        Key(Avalonia.Input.Key.Space); t.Pump(50); t.Check("and one more key closes everything", w.Presenting == null && !view.IsVisible);
+
+        p = Open("Play(Create(new Circle()));\nPlay(Create(new Square()));\nPlay(Create(new Star()));\n", 1.5)!;
+        t.Check("a scene without stops waits after every animation", p.Playback.Automatic && p.Playback.Steps.Count == 3 && Status().Contains("WaitForClick"), Status());
+        t.Check("Shift+F11 starts at the playhead's step", p.Playback.Index == 1);
+        t.Check("the presenter view is remembered", p.SpeakerView != null);
+        Key(Avalonia.Input.Key.P); t.Pump(50); t.Check("and can be closed", p.SpeakerView == null && p.IsVisible);
+        Key(Avalonia.Input.Key.Escape); t.Pump(50); t.Check("Esc ends it", w.Presenting == null && Status() == "Presentation ended", Status());
+        t.Check("a scene with errors isn't presented", Open("Play(Creat(new Circle()));") == null && Status().Contains("error"), Status());
+        t.Check("nor an empty one", Open("// nothing") == null && Status().Contains("nothing to present"), Status());
     }
 
     static void Files(Ui t, MainWindow w, TextEditor editor, string home)

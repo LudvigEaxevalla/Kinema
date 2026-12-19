@@ -57,6 +57,10 @@ Play(Succession(Indicate(dots[0]), Indicate(dots[4]), Rotate(dots, PI, Origin)))
 - `Together(…)` groups animations into one.
 - `Succession(…)` plays them one after another.
 
+## Waiting for a key press
+
+`WaitForClick()` makes a presentation stop there until you press a key or click. See [Presenting](presenting).
+
 ## Instant changes
 
 `Add(obj)` and `Remove(obj)` put objects on or off screen without animation. Any method called outside `Play` (like `obj.Shift(Up)`) also happens instantly.

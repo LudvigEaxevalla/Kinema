@@ -16,6 +16,12 @@ public sealed class Renderer : IDisposable
     public void Render(Scene scene, double time, SKCanvas canvas, int width, int height)
     {
         scene.Seek(time);
+        Draw(scene, canvas, width, height);
+    }
+
+    /// <summary>Draws the scene as its objects are now, without moving to a time first.</summary>
+    public void Draw(Scene scene, SKCanvas canvas, int width, int height)
+    {
         canvas.Clear(ToSk(scene.Background, 1));
         var cam = scene.Camera;
         var cb = cam.Bounds; var c = (cb.Min + cb.Max) / 2;

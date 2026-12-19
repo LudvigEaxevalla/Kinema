@@ -35,6 +35,7 @@ Nodes that are faded aren't part of the animation yet. Connect them to the chain
 | If | chooses between two paths |
 | Tracker + Change number | a number that changes over time |
 | Keep updated | rebuilds an object on every frame, so it follows a tracker or another object |
+| Wait for click, Repeat until click, Speaker notes | for [presenting](presenting) the scene step by step |
 | C# code | your own code in the middle of a graph |
 
 Examples › *Made with the visual editor* has a finished graph for each of these ideas.

@@ -42,4 +42,6 @@ The preview rebuilds a moment after you stop typing. If your code has an error, 
 
 ## Where next?
 
+Want to show a scene to an audience, one step per key press? See [Presenting](presenting).
+
 Read [Coordinates and colours](coordinates) and [Shapes](shapes), then open some examples from the **Examples** menu and change things to see what happens.

@@ -55,7 +55,7 @@ sealed class Ui(string shots)
     }
 
     public void Type(string text) { foreach (var c in text) { Window.KeyTextInput(c.ToString()); Pump(); } }
-    public void Press(Key key, RawInputModifiers mods = RawInputModifiers.None, Window? w = null) { (w ?? Window).KeyPress(key, mods, PhysicalKey.None, null); (w ?? Window).KeyRelease(key, mods, PhysicalKey.None, null); Pump(); }
+    public void Press(Key key, RawInputModifiers mods = RawInputModifiers.None, Window? w = null) { (w ?? Window).KeyPress(key, mods, PhysicalKey.None, null); if ((w ?? Window).IsVisible) (w ?? Window).KeyRelease(key, mods, PhysicalKey.None, null); Pump(); }
     public Point At(Visual v, Point p) => v.TranslatePoint(p, Window) ?? throw new InvalidOperationException("Not in the window.");
     public void Click(Visual v, Point? p = null, MouseButton button = MouseButton.Left, RawInputModifiers mods = RawInputModifiers.None)
     {

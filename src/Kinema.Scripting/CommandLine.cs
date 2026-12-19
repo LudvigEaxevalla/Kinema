@@ -40,7 +40,10 @@ public static class CommandLine
 
         if (args[0] == "check")
         {
-            foreach (var s in scene.Segments) Console.WriteLine($"  {s.Start,6:0.00}s  +{s.Duration:0.00}s  line {s.Line,-4} {s.Label}");
+            var stops = new Queue<(double Time, bool Loops, int Line)>(scene.Stops);
+            void Stops(double until) { while (stops.Count > 0 && stops.Peek().Time <= until) { var p = stops.Dequeue(); Console.WriteLine($"  {p.Time,6:0.00}s          line {p.Line,-4} {(p.Loops ? "-- repeats until a click --" : "-- waits for a click --")}"); } }
+            foreach (var s in scene.Segments) { Stops(s.Start); Console.WriteLine($"  {s.Start,6:0.00}s  +{s.Duration:0.00}s  line {s.Line,-4} {s.Label}"); }
+            Stops(double.MaxValue);
             return run.Error == null ? 0 : 3;
         }
 

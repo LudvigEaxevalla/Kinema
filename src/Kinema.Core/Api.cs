@@ -19,6 +19,12 @@ public static class Api
     }
     /// <summary>Pauses for some seconds (updaters keep running).</summary>
     public static void Wait(double seconds = 1, [CallerLineNumber] int line = 0) => S.Wait(seconds, line);
+    /// <summary>In a presentation, stops here until you press a key or click. Takes no time in the preview or in a video. Start a presentation with F11.</summary>
+    public static void WaitForClick([CallerLineNumber] int line = 0) => S.WaitForClick(line);
+    /// <summary>In a presentation, repeats what is played inside until you press a key or click: <c>LoopUntilClick(() => { Play(Rotate(wheel, TAU)); });</c>. The preview and videos play it once.</summary>
+    public static void LoopUntilClick(Action play, [CallerLineNumber] int line = 0) => S.LoopUntilClick(play, line);
+    /// <summary>Speaker notes for the current step of a presentation. Only the presenter view shows them.</summary>
+    public static void Notes(string text) => S.AddNotes(text);
     /// <summary>Puts objects on screen instantly.</summary>
     public static void Add(params Mobject[] mobjects) => S.Add(mobjects);
     /// <summary>Takes objects off screen instantly.</summary>

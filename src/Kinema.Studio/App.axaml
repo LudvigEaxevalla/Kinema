@@ -40,6 +40,10 @@
             <Setter Property="Orientation" Value="Horizontal"/>
             <Setter Property="Spacing" Value="6"/>
         </Style>
+        <!-- a narrow window shows the toolbar's icons without their names -->
+        <Style Selector="Border.narrow Button.tool > StackPanel > TextBlock, Border.narrow ToggleButton.tool > StackPanel > TextBlock">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
         <Style Selector="Button.tool:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent"/>
         </Style>
